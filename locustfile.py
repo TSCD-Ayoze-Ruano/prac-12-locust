@@ -1,15 +1,22 @@
-from locust import HttpUser, task, between
 import random
 
+from locust import HttpUser, between, task
+
+
 class FactorialUser(HttpUser):
-    wait_time = between(1, 3) # Intervalo entre tareas
+    weight = 3
+    wait_time = between(1, 3)
 
     @task
     def calculate_factorial(self):
         number = random.randint(1, 10)
-        response = self.client.get(f"/factorial?number={number}")
-        if response.status_code == 200:
-            print(f"Solicitud exitosa: {response.json()}")
-        else:
-            print(f"Error en la solicitud: {response.status_code}")
+        self.client.get("/factorial", params={"number": number}, name="/factorial")
 
+
+class MetricsUser(HttpUser):
+    weight = 1
+    wait_time = between(1, 3)
+
+    @task
+    def consultar_metricas(self):
+        self.client.get("http://127.0.0.1:8001/metrics", name="/metrics")
